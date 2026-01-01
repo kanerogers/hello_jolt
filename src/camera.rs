@@ -6,7 +6,7 @@ use crate::{
 };
 use dolly::{
     drivers::{Position, YawPitch},
-    prelude::{Arm, LookAt, Smooth},
+    prelude::{Arm, LookAt},
     rig::CameraRig,
 };
 use glam::{self, Affine3A, Mat4, Vec2, Vec3};
@@ -202,7 +202,7 @@ impl Camera {
             .rotate_yaw_pitch(yaw_delta, pitch_delta);
     }
 
-    fn update_rig_from_input(&mut self, input: &Input, dt: f32, simulation: &Simulation) {
+    fn update_rig_from_input(&mut self, input: &Input, dt: f32, _: &Simulation) {
         let config = CONFIG.shared_get();
 
         if input.mouse_state.middle_down() {

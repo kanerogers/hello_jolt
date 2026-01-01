@@ -5,7 +5,6 @@ use crate::{
     simulation::{Shape, Transform},
 };
 use bytemuck::{Pod, Zeroable};
-use glam::{Affine3A, Quat, Vec3};
 use lazy_vulkan::{BufferAllocation, Pipeline, PipelineOptions, Renderer, SubRenderer, ash::vk};
 use lazy_vulkan_gltf::{LoadedAsset, Vertex};
 

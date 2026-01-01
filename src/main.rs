@@ -10,7 +10,7 @@ use crate::{
     camera::Camera,
     config::{CONFIG, Config},
     frame_timer::{DT, FrameTimer},
-    graphics::{RenderState, RenderStateFamily},
+    graphics::{RenderState, RenderStateFamily, debug_line_renderer::DebugLine},
     gui::{
         debug::{DebugGUIState, draw_debug_gui},
         game::draw_game_gui,
@@ -40,6 +40,7 @@ pub struct AppState {
     pub yakui_winit: YakuiWinit,
     pub config: ArcShift<Config>,
     pub debug_gui_state: DebugGUIState,
+    debug_lines: Vec<DebugLine>,
 }
 
 impl AppState {
@@ -85,6 +86,7 @@ impl winit::application::ApplicationHandler for App {
             config: CONFIG.clone(),
             yakui_winit,
             debug_gui_state: DebugGUIState::Hidden,
+            debug_lines: Vec::new(),
         })
     }
 
@@ -128,6 +130,7 @@ impl winit::application::ApplicationHandler for App {
                 state.frame_timer.start_frame();
 
                 while state.frame_timer.start_update() {
+                    state.debug_lines.clear();
                     // Handle any input required for state management
                     state.handle_input();
 
@@ -135,7 +138,12 @@ impl winit::application::ApplicationHandler for App {
                     state.camera.update(&state.input, DT, &state.simulation);
 
                     // Update the simulation
-                    state.simulation.update(&state.input, &state.camera, DT);
+                    state.simulation.update(
+                        &state.input,
+                        &state.camera,
+                        &mut state.debug_lines,
+                        DT,
+                    );
 
                     // Reset the input state
                     state.input.reset_input_state();
@@ -154,6 +162,7 @@ impl winit::application::ApplicationHandler for App {
                     simulation: &state.simulation,
                     yak: &state.yak,
                     yakui_vulkan: state.yakui_vulkan.clone(),
+                    debug_lines: &state.debug_lines,
                 });
 
                 state.yakui_vulkan.borrow_mut().transfers_submitted();

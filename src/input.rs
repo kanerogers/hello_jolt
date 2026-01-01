@@ -19,6 +19,7 @@ pub enum Keys {
     Ctrl,
     Esc,
     F8,
+    P,
 }
 
 impl Keys {
@@ -29,6 +30,7 @@ impl Keys {
             PhysicalKey::Code(KeyCode::KeyA) => Keys::A,
             PhysicalKey::Code(KeyCode::KeyD) => Keys::D,
             PhysicalKey::Code(KeyCode::KeyC) => Keys::C,
+            PhysicalKey::Code(KeyCode::KeyP) => Keys::P,
             PhysicalKey::Code(KeyCode::ShiftLeft) | PhysicalKey::Code(KeyCode::ShiftRight) => {
                 Keys::Shift
             }

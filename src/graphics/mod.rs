@@ -1,6 +1,7 @@
 use crate::{
     camera::Camera,
     graphics::{
+        debug_line_renderer::{DebugLine, DebugLineRenderer},
         gltf_renderer::GLTFRenderer,
         yakui_renderer::{YakuiRenderer, ctx},
     },
@@ -15,6 +16,7 @@ use std::{
 };
 use yakui_vulkan::YakuiVulkan;
 
+pub mod debug_line_renderer;
 pub mod gltf_renderer;
 pub mod yakui_renderer;
 
@@ -29,6 +31,7 @@ pub struct RenderState<'a> {
     pub simulation: &'a Simulation,
     pub yak: &'a yakui::Yakui,
     pub yakui_vulkan: Rc<RefCell<YakuiVulkan>>,
+    pub debug_lines: &'a [DebugLine],
 }
 
 pub fn init(
@@ -40,6 +43,10 @@ pub fn init(
     // glTF
     let gltf_renderer = GLTFRenderer::new(&mut lazy_vulkan.renderer);
     lazy_vulkan.add_sub_renderer(Box::new(gltf_renderer));
+
+    // lines
+    let debug_line_renderer = DebugLineRenderer::new(&mut lazy_vulkan.renderer);
+    lazy_vulkan.add_sub_renderer(Box::new(debug_line_renderer));
 
     // Yakui stuff
     let yakui_vulkan_context = ctx(&lazy_vulkan.context);
@@ -91,6 +98,12 @@ pub fn build_shaders() {
     compile_shader(
         "gltf",
         &[("vs_main", "gltf.vert"), ("fs_main", "gltf.frag")],
+        &session,
+    );
+
+    compile_shader(
+        "line",
+        &[("vs_main", "line.vert"), ("fs_main", "line.frag")],
         &session,
     );
 }
