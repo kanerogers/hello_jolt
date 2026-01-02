@@ -16,6 +16,7 @@ impl DebugLineRenderer {
             "shaders/line.frag.spv",
             PipelineOptions {
                 cull_mode: vk::CullModeFlags::BACK,
+                polygon_mode: vk::PolygonMode::LINE,
                 ..Default::default()
             },
         );
@@ -45,10 +46,7 @@ impl<'a> SubRenderer<'a> for DebugLineRenderer {
     ) {
         self.line_buffer.clear();
 
-        println!("THEM LINES THO");
-
         for line in state.debug_lines {
-            println!("line {line:?}");
             self.line_buffer.append_one(
                 &LineVertex {
                     position: line.start.extend(1.),
@@ -64,7 +62,6 @@ impl<'a> SubRenderer<'a> for DebugLineRenderer {
                 },
                 allocator,
             );
-            println!("lines {}", self.line_buffer.len());
         }
     }
 
@@ -109,7 +106,6 @@ impl<'a> SubRenderer<'a> for DebugLineRenderer {
                 ndc_from_world: state.camera.ndc_from_world(),
             });
 
-            println!("gonna draw {} lines", self.line_buffer.len());
             device.cmd_draw(command_buffer, self.line_buffer.len() as _, 1, 0, 0);
 
             context.cmd_end_rendering(command_buffer);
@@ -120,8 +116,8 @@ impl<'a> SubRenderer<'a> for DebugLineRenderer {
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 struct LineRegisters {
-    pub line_buffer: vk::DeviceAddress,
     pub ndc_from_world: glam::Mat4,
+    pub line_buffer: vk::DeviceAddress,
 }
 
 unsafe impl bytemuck::Pod for LineRegisters {}

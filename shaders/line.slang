@@ -4,8 +4,8 @@ struct Vertex {
 };
 
 struct Registers {
-  Vertex *vertices;
   float4x4 ndcFromWorld;
+  Vertex *vertices;
 };
 
 struct VSOut {

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crate::{
     graphics::{RenderState, RenderStateFamily},
-    simulation::{Shape, Transform},
+    simulation::components::{Shape, Transform},
 };
 use bytemuck::{Pod, Zeroable};
 use lazy_vulkan::{BufferAllocation, Pipeline, PipelineOptions, Renderer, SubRenderer, ash::vk};

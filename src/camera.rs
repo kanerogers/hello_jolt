@@ -21,7 +21,6 @@ pub struct Camera {
     pub rig: CameraRig,
 }
 
-#[allow(unused)]
 #[derive(Clone, Default, Debug, Copy)]
 pub struct Ray {
     pub origin: glam::Vec3,
@@ -92,9 +91,8 @@ impl Camera {
         self.screen_size = [window_size.width as f32, window_size.height as f32].into();
     }
 
-    #[allow(unused)]
-    pub fn create_ray(&self, click_in_screen: glam::Vec2) -> Ray {
-        let ray_in_world = self.screen_to_direction(click_in_screen);
+    pub fn mouse_to_ray(&self, mouse_in_screen: glam::Vec2) -> Ray {
+        let ray_in_world = self.screen_to_direction(mouse_in_screen);
         // sweet baby ray
         Ray::new(self.position(), ray_in_world)
     }
