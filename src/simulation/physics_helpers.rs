@@ -22,7 +22,7 @@ pub fn init_physics_system() -> PhysicsSystem {
     let object_layer_pair_filter = ObjectLayerPair;
 
     let max_bodies = 1024;
-    let num_body_mutexes = 0;
+    let num_body_mutexes = 64;
     let max_body_pairs = 1024;
     let max_contact_constraints = 1024;
 
@@ -57,6 +57,7 @@ pub fn build_sphere(
                 MotionType: JPC_MOTION_TYPE_DYNAMIC,
                 ObjectLayer: OL_MOVING,
                 Shape: sphere_shape,
+                Restitution: 0.8,
                 ..Default::default()
             })
             .unwrap()
@@ -70,7 +71,7 @@ pub fn build_sphere(
     ));
 
     body_interface.add_body(sphere_id, JPC_ACTIVATION_ACTIVATE);
-    body_interface.set_linear_velocity(sphere_id, Vec3::new(0.1, 0.0, 0.1));
+    body_interface.set_linear_velocity(sphere_id, Vec3::new(0.0, 0.0, 0.0));
     body_interface.set_user_data(sphere_id, entity.to_bits().into());
 }
 
@@ -174,7 +175,7 @@ pub fn create_sphere(settings: &JPC_SphereShapeSettings) -> Result<*mut JPC_Shap
     }
 }
 
-trait ToJPC {
+pub trait ToJPC {
     type Output;
 
     fn to_jpc(self) -> Self::Output;

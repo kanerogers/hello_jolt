@@ -65,7 +65,7 @@ impl Simulation {
 
         build_box(&mut world, &body_interface, glam::Vec3::ZERO);
 
-        for i in 0..10 {
+        for i in 0..100 {
             build_sphere(
                 &mut world,
                 &body_interface,
@@ -101,20 +101,6 @@ impl Simulation {
         if input.just_released(crate::input::Keys::P) {
             self.simulation_state.toggle();
         }
-
-        match self.simulation_state {
-            SimulationState::Paused => {}
-            SimulationState::Running => unsafe {
-                let collision_steps = 1;
-                self.physics_system.update(
-                    delta_time,
-                    collision_steps,
-                    self.temp_allocator,
-                    self.job_system,
-                )
-            },
-        }
-
         let mut command_buffer = hecs::CommandBuffer::new();
 
         add_hovered_system(
@@ -124,6 +110,28 @@ impl Simulation {
             &mut command_buffer,
             &self.world,
         );
+
+        match self.simulation_state {
+            SimulationState::Paused => {}
+            SimulationState::Running => unsafe {
+                let collision_steps = 1;
+
+                drag_hovered_system(
+                    &self.world,
+                    &mut self.physics_system,
+                    &mut command_buffer,
+                    input,
+                    camera,
+                );
+                self.physics_system.update(
+                    delta_time,
+                    collision_steps,
+                    self.temp_allocator,
+                    self.job_system,
+                )
+            },
+        }
+
         sync_body_positions_system(&mut self.world, &self.physics_system);
         draw_physics_debug_lines_system(&self.world, debug_lines);
 

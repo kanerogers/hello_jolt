@@ -40,13 +40,13 @@ pub fn init(
 ) -> (LazyVulkan<RenderStateFamily>, YakuiVulkan) {
     let mut lazy_vulkan = LazyVulkan::from_window(window);
 
-    // glTF
-    let gltf_renderer = GLTFRenderer::new(&mut lazy_vulkan.renderer);
-    lazy_vulkan.add_sub_renderer(Box::new(gltf_renderer));
-
     // lines
     let debug_line_renderer = DebugLineRenderer::new(&mut lazy_vulkan.renderer);
     lazy_vulkan.add_sub_renderer(Box::new(debug_line_renderer));
+
+    // glTF
+    let gltf_renderer = GLTFRenderer::new(&mut lazy_vulkan.renderer);
+    lazy_vulkan.add_sub_renderer(Box::new(gltf_renderer));
 
     // Yakui stuff
     let yakui_vulkan_context = ctx(&lazy_vulkan.context);

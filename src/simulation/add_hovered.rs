@@ -21,17 +21,18 @@ pub fn add_hovered_system(
     command_buffer: &mut hecs::CommandBuffer,
     world: &hecs::World,
 ) {
-    // First, clear the hovered component from any other entities
-    for (entity, _) in world.query::<&Hovered>().iter() {
-        command_buffer.remove_one::<Hovered>(entity);
+    if input.mouse_state.left_down() {
+        return;
     }
 
     // Next, perform a raycast to see if we're hovering over something
     let narrow_phase = physics_system.narrow_phase_query();
     let Some(mouse_in_screen) = input.mouse_state.position else {
+        remove_hovered(world, command_buffer);
         return;
     };
     let ray = camera.mouse_to_ray(mouse_in_screen);
+
     let Some(result) = narrow_phase.cast_ray(rolt::RayCastArgs {
         ray: rolt::RRayCast {
             origin: ray.origin,
@@ -42,8 +43,16 @@ pub fn add_hovered_system(
         body_filter: None,
         shape_filter: None,
     }) else {
+        remove_hovered(world, command_buffer);
         return;
     };
+
+    // Check to see if there's a hovered entity already
+    let mut query = world.query::<&Hovered>();
+    if query.iter().next().is_some() {
+        // Nope!
+        return;
+    }
 
     // Create an entity for the hovered object
     let user_data = physics_system.body_interface().user_data(result.body_id);
@@ -54,4 +63,10 @@ pub fn add_hovered_system(
             ray_fraction: result.fraction,
         },
     );
+}
+
+fn remove_hovered(world: &hecs::World, command_buffer: &mut hecs::CommandBuffer) {
+    for (entity, _) in world.query::<&Hovered>().iter() {
+        command_buffer.remove_one::<Hovered>(entity);
+    }
 }
